@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="page-loading">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,9 +21,45 @@
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="favicon.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="stylesheet" href="css/styles.css?v=72" />
+    <link rel="stylesheet" href="css/styles.css?v=75" />
+    <noscript>
+      <style>
+        html.page-loading .page-skeleton {
+          display: none;
+        }
+        html.page-loading .scroll-root {
+          opacity: 1;
+          visibility: visible;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
+    <div class="page-skeleton" id="page-skeleton" aria-hidden="true">
+      <div class="page-skeleton__frame">
+        <div class="page-skeleton__bio">
+          <div class="page-skeleton__bar page-skeleton__bar--sm"></div>
+          <div class="page-skeleton__avatar"></div>
+          <div class="page-skeleton__bar page-skeleton__bar--md"></div>
+          <div class="page-skeleton__bar page-skeleton__bar--lg"></div>
+          <div class="page-skeleton__row">
+            <div class="page-skeleton__bar page-skeleton__bar--xs"></div>
+            <div class="page-skeleton__bar page-skeleton__bar--xs"></div>
+            <div class="page-skeleton__bar page-skeleton__bar--xs"></div>
+          </div>
+          <div class="page-skeleton__stack">
+            <div class="page-skeleton__bar"></div>
+            <div class="page-skeleton__bar"></div>
+            <div class="page-skeleton__bar page-skeleton__bar--short"></div>
+          </div>
+        </div>
+        <div class="page-skeleton__cases">
+          <div class="page-skeleton__title"></div>
+          <div class="page-skeleton__card"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="scroll-root" id="scroll-root">
       <div class="sticky">
         <main class="frame">
@@ -203,6 +239,6 @@
       </div>
     </div>
     <script src="js/i18n.js?v=4"></script>
-    <script src="js/main.js?v=55"></script>
+    <script src="js/main.js?v=56"></script>
   </body>
 </html>

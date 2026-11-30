@@ -4,6 +4,8 @@
   --background: #ffffff;
   --divider: #e6e5e3;
   --placeholder: #f3f3f3;
+  --skeleton: #ececec;
+  --skeleton-shine: #f7f7f7;
   --frame-width: 1280px;
   --frame-height: 832px;
   --bio-width: 360px;
@@ -31,6 +33,218 @@ body {
 body {
   min-height: 100vh;
   overflow-x: clip;
+}
+
+/* ——— Page skeleton (first paint) ——— */
+html.page-loading,
+html.page-loading body {
+  overflow: hidden;
+}
+
+html.page-loading .scroll-root {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html.page-ready .scroll-root {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.page-skeleton {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  opacity: 1;
+  transition: opacity 0.35s var(--ease-out);
+  pointer-events: none;
+}
+
+html.page-ready .page-skeleton {
+  opacity: 0;
+}
+
+html:not(.page-loading):not(.page-ready) .page-skeleton,
+html.page-ready .page-skeleton.is-gone {
+  display: none;
+}
+
+.page-skeleton__frame {
+  width: min(var(--frame-width), 100%);
+  height: min(var(--frame-height), 100%);
+  display: flex;
+  align-items: stretch;
+  gap: var(--column-gap);
+  padding: 20px 100px;
+  box-sizing: border-box;
+}
+
+.page-skeleton__bio {
+  width: var(--bio-width);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+.page-skeleton__cases {
+  width: var(--cases-width);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+.page-skeleton__avatar,
+.page-skeleton__bar,
+.page-skeleton__card,
+.page-skeleton__title {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton) 0%,
+    var(--skeleton-shine) 45%,
+    var(--skeleton) 90%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+.page-skeleton__avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  flex: none;
+  margin-top: 48px;
+}
+
+.page-skeleton__bar {
+  height: 14px;
+  border-radius: 6px;
+  width: 100%;
+}
+
+.page-skeleton__bar--xs {
+  width: 28%;
+  height: 12px;
+}
+
+.page-skeleton__bar--sm {
+  width: 62%;
+  height: 12px;
+}
+
+.page-skeleton__bar--md {
+  width: 48%;
+  height: 14px;
+  margin-top: 12px;
+}
+
+.page-skeleton__bar--lg {
+  width: 78%;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.page-skeleton__bar--short {
+  width: 64%;
+}
+
+.page-skeleton__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.page-skeleton__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.page-skeleton__title {
+  display: none;
+  width: 96px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.page-skeleton__card {
+  width: 100%;
+  height: var(--card-height);
+  border-radius: 16px;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (max-width: 800px) {
+  html.page-loading,
+  html.page-loading body {
+    overflow: hidden;
+  }
+
+  .page-skeleton {
+    align-items: flex-start;
+  }
+
+  .page-skeleton__frame {
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+    gap: 60px;
+    padding: 20px 28px 40px;
+  }
+
+  .page-skeleton__bio,
+  .page-skeleton__cases {
+    width: 100%;
+  }
+
+  .page-skeleton__avatar {
+    margin-top: 100px;
+  }
+
+  .page-skeleton__title {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .page-skeleton__card {
+    max-width: 337px;
+    height: auto;
+    aspect-ratio: 337 / 428;
+    margin: 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-skeleton__avatar,
+  .page-skeleton__bar,
+  .page-skeleton__card,
+  .page-skeleton__title {
+    animation: none;
+    background: var(--placeholder);
+  }
+
+  html.page-ready .scroll-root,
+  html.page-ready .page-skeleton {
+    transition: none;
+  }
 }
 
 a {
@@ -507,6 +721,13 @@ h1 {
   .bio .contacts p,
   .bio .eyebrow {
     text-align: left;
+  }
+
+  /* Mobile Bio body copy: 170% line spacing; desktop keeps existing values. */
+  .bio p,
+  .bio .intro,
+  .bio .contacts p {
+    line-height: 1.7;
   }
 
   .facts,

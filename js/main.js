@@ -1,4 +1,64 @@
 (() => {
+  const html = document.documentElement;
+  const skeleton = document.querySelector("#page-skeleton");
+  if (!html.classList.contains("page-loading")) return;
+
+  const MAX_WAIT_MS = 2800;
+
+  function whenImageReady(img) {
+    if (!img) return Promise.resolve();
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      const done = () => resolve();
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", done, { once: true });
+    });
+  }
+
+  function reveal() {
+    if (!html.classList.contains("page-loading")) return;
+    html.classList.remove("page-loading");
+    html.classList.add("page-ready");
+    if (!skeleton) return;
+    const hide = () => skeleton.classList.add("is-gone");
+    skeleton.addEventListener("transitionend", hide, { once: true });
+    window.setTimeout(hide, 500);
+  }
+
+  function raceTimeout(promise) {
+    return Promise.race([
+      promise,
+      new Promise((resolve) => window.setTimeout(resolve, MAX_WAIT_MS)),
+    ]);
+  }
+
+  async function waitForPaint() {
+    const fontsReady =
+      document.fonts && document.fonts.ready
+        ? document.fonts.ready.catch(() => {})
+        : Promise.resolve();
+
+    const portrait = document.querySelector(".portrait");
+    const firstCardImg = document.querySelector(".card img");
+
+    await raceTimeout(
+      Promise.all([fontsReady, whenImageReady(portrait), whenImageReady(firstCardImg)])
+    );
+
+    // Let layout/stack JS settle one frame before fading in.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(reveal);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", waitForPaint, { once: true });
+  } else {
+    waitForPaint();
+  }
+})();
+
+(() => {
   const GAP = 40;
   const root = document.querySelector("#scroll-root");
   const slot = document.querySelector("#slot");
