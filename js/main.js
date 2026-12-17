@@ -219,17 +219,26 @@
       const distance = index - active;
       const y = distance * stride;
       const travel = Math.min(Math.abs(distance), 1);
-      const opacity = 1 - travel * 0.8;
-      const blur = distance < 0 ? travel * 70 : travel * 12;
+      const dist = Math.abs(distance);
+      // Match the Figma desktop stack (Desktop - Scroll):
+      // active = blur 0 / opacity 1; above = 35px / 50%; below = 6px,
+      // next card 50% and deeper cards 20%.
+      const blur = distance < 0 ? travel * 35 : travel * 6;
+      const opacity =
+        dist <= 1
+          ? 1 - travel * 0.5
+          : Math.max(0.2, 0.5 - (dist - 1) * 0.3);
       const shade = 1 - travel;
+      const isActive = dist < 0.5;
 
       card.style.setProperty("--y", `${y}px`);
       card.style.setProperty("--blur", `${blur}px`);
       card.style.setProperty("--opacity", opacity.toFixed(3));
       card.style.setProperty("--shade", shade.toFixed(3));
-      card.style.setProperty("--shadow-alpha", (shade * 0.2).toFixed(3));
-      card.style.zIndex = String(100 - Math.round(Math.abs(distance) * 10));
-      card.classList.toggle("is-active", Math.abs(distance) < 0.5);
+      // Inactive cards have no drop shadow at all.
+      card.style.setProperty("--shadow-alpha", isActive ? (shade * 0.2).toFixed(3) : "0");
+      card.style.zIndex = String(100 - Math.round(dist * 10));
+      card.classList.toggle("is-active", isActive);
     });
   }
 
